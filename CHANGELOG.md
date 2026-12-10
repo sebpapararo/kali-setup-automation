@@ -18,6 +18,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Crates are installed with `cargo-binstall` (installed right after rustup), which downloads prebuilt binaries where a crate publishes them and only compiles as a fallback (`rusthound-ce` has none). Crates already installed by an earlier `cargo install` are left alone
 
+- Works on a Kali install without the tool collections (Xfce only): pip, pipx and the Python headers are installed before the Python tools, the Ruby headers before the gems, and `build-essential` and `nmap` are in `minimal` and `wireshark` in `vr`
+- Taskbar launchers are only pinned when their app's desktop file exists, so skipped apps and `-t desktop` before the tools no longer fail; a pinned launcher whose app is gone is removed
+
 ### Removed
 
 - Binary Ninja (the `binaryninja` tag, its task file, desktop entry template and logo). Existing installs are left in place

@@ -1,4 +1,15 @@
 ---
+# Gems with native extensions need the Ruby headers, which a Kali install
+# without the tool collections doesn't have.
+- name: Install the Ruby headers
+  when: tools_gem_packages | length > 0
+  become: true
+  ansible.builtin.apt:
+    state: present
+    update_cache: true
+    pkg:
+      - ruby-dev
+
 - name: Install tools via gem
   become: true
   community.general.gem:

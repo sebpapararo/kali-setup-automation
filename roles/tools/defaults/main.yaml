@@ -10,6 +10,7 @@
 # registered at the top of apt.yaml.
 tools_apt_packages_by_profile:
   minimal:
+    - build-essential
     - cmake
     - cyberchef
     - flameshot
@@ -17,6 +18,7 @@ tools_apt_packages_by_profile:
     - ipcalc
     - jq
     - name-that-hash
+    - nmap
     - xrdp
   web:
     - bruno
@@ -47,6 +49,7 @@ tools_apt_packages_by_profile:
     - snmp-mibs-downloader
   vr:
     - openjdk-25-jdk
+    - wireshark
     - clangd
     - gdb
     - gdbserver

@@ -8,7 +8,10 @@ Ansible playbook that configures a Kali Linux workstation: system settings, term
 
 ## Quickstart
 
+Works on a Kali install with the Xfce desktop, with or without the installer's tool collections (top10/default/large).
+
 ```bash
+sudo apt install -y pipx   # not included when the tool collections are unticked
 pipx install --include-deps ansible
 
 ansible-playbook site.yaml                       # minimal profile (prompts for sudo password)

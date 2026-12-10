@@ -34,6 +34,16 @@
   register: desktop_panel_plugin_ids_raw
   changed_when: false
 
+# Only launchers whose app is installed are pinned: profiles can skip an app,
+# and a desktop-only run (-t desktop) can come before the tools role.
+- name: Check which launchers' desktop files exist
+  ansible.builtin.stat:
+    path: "{{ item.desktop_file }}"
+  loop: "{{ desktop_taskbar_launchers_all }}"
+  loop_control:
+    label: "{{ item.desktop_file | basename }}"
+  register: desktop_launcher_files
+
 - name: Work out which plugins to remove and the panel's new layout
   vars:
     desktop_managed_ids: "{{ desktop_taskbar_launchers_all | map(attribute='id') | list }}"
@@ -48,17 +58,24 @@
       {{ desktop_panel_plugins_raw.stdout_lines | select('in', desktop_panel_unwanted_plugins)
          | map('regex_replace', ' .*', '') | map('int') | list }}
     desktop_current_ids: "{{ desktop_panel_plugin_ids_raw.stdout_lines[2:] | map('int') | list }}"
-    # Launchers pinned by an earlier run stay, like the tools behind them.
+    desktop_configured_ids: "{{ desktop_panel_plugins_raw.stdout_lines | map('regex_replace', ' .*', '') | map('int') | list }}"
+    desktop_available_ids: >-
+      {{ desktop_launcher_files.results | selectattr('stat.exists') | map(attribute='item.id') | list }}
+    # Launchers pinned by an earlier run stay, like the tools behind them,
+    # unless their app has since gone.
     desktop_launcher_ids: >-
       {{ desktop_taskbar_launchers_all
          | selectattr('id', 'in', desktop_taskbar_launchers | map(attribute='id') | list + desktop_current_ids)
+         | selectattr('id', 'in', desktop_available_ids)
          | map(attribute='id') | list }}
     desktop_base_ids: >-
       {{ desktop_current_ids | reject('in', desktop_unwanted_ids + desktop_leftover_ids + desktop_managed_ids) | list }}
     desktop_insert_at: >-
       {{ desktop_base_ids.index(desktop_base_ids | select('in', desktop_taskbar_insert_after) | list | last) + 1 }}
   ansible.builtin.set_fact:
-    desktop_plugins_to_remove: "{{ desktop_unwanted_ids + desktop_leftover_ids }}"
+    desktop_plugins_to_remove: >-
+      {{ [desktop_unwanted_ids, desktop_leftover_ids,
+          desktop_managed_ids | select('in', desktop_configured_ids) | reject('in', desktop_launcher_ids) | list] | flatten }}
     desktop_panel_launchers: "{{ desktop_taskbar_launchers_all | selectattr('id', 'in', desktop_launcher_ids) | list }}"
     desktop_panel_plugin_ids: >-
       {{ desktop_base_ids[:desktop_insert_at | int] + desktop_launcher_ids
