@@ -4,29 +4,91 @@
 ![Platform](https://img.shields.io/badge/platform-Kali%20Linux-557C94?logo=kalilinux&logoColor=white)
 ![Lint](https://github.com/sebpapararo/kali-setup-automation/actions/workflows/lint.yaml/badge.svg)
 
-Ansible playbook for automated Kali Linux configuration. Sets up a fully configured development and security testing environment including system settings, development tools, terminal enhancements, and desktop customization.
+Ansible playbook that configures a Kali Linux workstation: system settings, terminal and desktop customisation, dev tools and security tooling. Install profiles control how much of the tooling gets installed.
 
 ## Quickstart
 
 ```bash
-# Install Ansible via pipx
 pipx install --include-deps ansible
 
-# Run the full setup (will prompt for sudo password)
-ansible-playbook site.yaml
-
-# Or run specific components using tags (note some tags rely on others being ran first)
-ansible-playbook site.yaml -t tools
-ansible-playbook site.yaml -t vscode,docker,python
+ansible-playbook site.yaml                       # minimal profile (prompts for sudo password)
+ansible-playbook site.yaml -e profiles=web,inf   # minimal + web + inf
+ansible-playbook site.yaml -e profiles=full      # everything
 ```
 
-Reboot after completion for all changes to take effect.
+Reboot afterwards for all changes to take effect.
+
+## Profiles
+
+`minimal` is always installed; each profile passed with `-e profiles=...` adds to it. Rerunning with fewer profiles doesn't uninstall anything.
+
+| Profile | Adds |
+|---------|------|
+| `minimal` | System, SSH, terminal and desktop customisation; Rust (Starship, Zellij), Go, Node.js, uv, Docker, VS Code, Obsidian, SecLists, CyberChef, custom scripts |
+| `web` | Burp Suite Pro, Chrome, Bruno, feroxbuster, nuclei, gowitness, sstimap, xsstrike, wpprobe, git-dumper, PayloadsAllTheThings, HackTricks, testssl.sh |
+| `inf` | BloodHound, NetExec, bloodyAD, evil-winrm, RustHound-CE, enum4linux-ng, ligolo-ng, pspy, PrivescCheck, Sysinternals, Nessus, penelope, InternalAllTheThings, LOLBAS, GTFOBins |
+| `vr` | Ghidra (custom theme), gdb + pwndbg, lldb, pwntools, angr, checksec, jadx, pwnellij |
+| `cloud` | awscli, kubectl, Trivy, dive |
+| `code-review` | Trivy, gitleaks, Trufflehog, Opengrep, bandit, tokei |
+| `full` | All of the above |
+
+Full package lists are in `roles/*/defaults/main.yaml`. To give a host its own default, set `profiles: [web, inf]` on it in `inventory/hosts.yaml`; `-e` still overrides it.
+
+## Tags
+
+Tags pick which parts of the playbook run; profiles pick which tools those parts install. A tag tied to a profile is skipped unless that profile is selected:
+
+```bash
+ansible-playbook site.yaml -t rust,python                 # just these parts, minimal tools
+ansible-playbook site.yaml -t burpsuite -e profiles=web   # without -e, burpsuite is skipped
+```
+
+| Tag | Description |
+|-----|-------------|
+| `system` | All system sub-tags below |
+| `ssh` | Generate an ed25519 SSH keypair and SSH config |
+| `tools` | All tool sub-tags below |
+| `terminal` | bat, fd-find, ripgrep, fzf, FiraCode Nerd Font, shell aliases, vim config |
+| `desktop` | Wallpaper and taskbar launchers |
+
+**System sub-tags**
+
+| Tag | Description |
+|-----|-------------|
+| `autologin` | Autologin for the current user |
+| `cleanup` | Remove unused home directories (Music, Pictures, etc.) |
+| `git` | Global Git defaults |
+| `regional` | Locale, keyboard, timezone |
+| `shared_folder` | VMware shared folders via `/etc/fstab` |
+| `upgrade` | APT sources modernisation and full upgrade |
+| `xfce` | Disable power management, screensaver and screen lock |
+
+**Tool sub-tags** (Profile "all" = runs for any profile, installing the selected profiles' share)
+
+| Tag | Profile | Description |
+|-----|---------|-------------|
+| `apt` | all | APT packages |
+| `bash` | all | Upstream installer scripts (pwndbg, pwnellij, Opengrep, Trufflehog) |
+| `burpsuite` | web | Latest Burp Suite Professional |
+| `chrome` | web | Google Chrome |
+| `custom` | minimal | In-house scripts to `~/Documents/tools/custom/` |
+| `docker` | minimal | Docker CE with compose and buildx plugins |
+| `gem` | all | Ruby gems (evil-winrm) |
+| `ghidra` | vr | Ghidra theme and CodeBrowser config |
+| `golang` | minimal | Go |
+| `nessus` | inf | Tenable Nessus |
+| `node` | minimal | Node.js LTS via nvm |
+| `obsidian` | minimal | Obsidian with a base vault in `~/Documents/Obsidian Job Notes/` |
+| `python` | all | pip/pipx tools and uv |
+| `releases` | all | GitHub release downloads (checksec, dive, pspy, PrivescCheck, les.sh, ligolo-ng, RustScan) into `~/Documents/tools/` |
+| `repos` | all | Cheatsheet/tool/exploit repos cloned into `~/Documents/` |
+| `rust` | all | Rust toolchain and crates (Starship, Zellij, RustHound-CE) |
+| `vscode` | minimal | VS Code with extensions |
+| `windows` | inf | Sysinternals Suite to `~/Documents/tools/Sysinternals/` |
 
 ## Running Against a Remote Host
 
-Ensure the target host has SSH running and is accessible from this machine.
-
-Add your target host to `inventory/hosts.yaml` under the `remote` group:
+Add the host under the `remote` group in `inventory/hosts.yaml`:
 
 ```yaml
 remote:
@@ -36,84 +98,10 @@ remote:
       ansible_user: kali
 ```
 
-Then run the playbook targeting that group or host. Pass `-k` to be prompted for the SSH password; the sudo password is always prompted for:
+Then limit the run to it. `-k` prompts for the SSH password; drop it if the host trusts your key:
 
 ```bash
-# Run against all remote hosts
-ansible-playbook site.yaml --limit remote -k
-
-# Run against a specific host
-ansible-playbook site.yaml --limit kali-target -k
-
-# Run specific tags against a remote host
-ansible-playbook site.yaml --limit kali-target -k -t tools
-```
-
-Drop `-k` if the host trusts your SSH key.
-
-## Available Tags
-
-### Main Tags
-
-| Tag | Description |
-|-----|-------------|
-| `desktop` | Desktop environment configuration |
-| `ssh` | Generate ed25519 SSH keypair |
-| `system` | System configuration (includes all system sub-tags below) |
-| `terminal` | Terminal enhancements (bat, fd-find, ripgrep, fzf, FiraCode Nerd Font, shell aliases) |
-| `tools` | Install all development tools (includes all tool sub-tags below) |
-
-### System Sub-Tags
-
-Use these to run specific system configuration tasks:
-
-| Tag | Description |
-|-----|-------------|
-| `autologin` | Enable autologin for current user |
-| `cleanup` | Remove unused home directories (Music, Pictures, etc.) |
-| `git` | Global Git defaults (default branch, push/pull behaviour, editor) |
-| `regional` | Regional settings (locale, keyboard, timezone) |
-| `shared_folder` | Enable VMware shared folders via `/etc/fstab` (vmhgfs-fuse) |
-| `upgrade` | APT sources modernization and full package upgrade |
-| `xfce` | Disable XFCE power management, screensaver, and screen lock |
-
-### Tool Sub-Tags
-
-Use these to install specific tools without running the full `tools` role:
-
-| Tag | Description |
-|-----|-------------|
-| `apt` | APT packages (Trivy, Bruno, checksec, clangd, flameshot, gdb, ghidra, gitleaks, goshs, lldb, openjdk-21-jdk, and many more) |
-| `bash` | Tools installed via upstream bash installers (Opengrep, pwndbg for GDB & LLDB, pwnellij, Trufflehog) |
-| `binaryninja` | Install Binary Ninja and menu shortcut |
-| `burpsuite` | Install the latest Burp Suite Professional (activate with a Pro licence on first launch) |
-| `chrome` | Google Chrome browser |
-| `custom` | Deploy in-house scripts to `~/Documents/tools/custom/` |
-| `docker` | Docker CE, compose plugin, buildx plugin |
-| `gem` | Ruby gems (evil-winrm, readline-ext) |
-| `ghidra` | Apply custom Ghidra theme (Flat Dark Theme (Mine)) and CodeBrowser tool configuration |
-| `golang` | Go programming language |
-| `nessus` | Download and install Tenable Nessus |
-| `node` | Node.js LTS via NVM |
-| `obsidian` | Install Obsidian and extract base vault to `~/Documents/Obsidian Job Notes/` |
-| `python` | Python tools (pwntools, angr, netexec, bandit, uv) |
-| `releases` | Tools installed from GitHub releases (checksec, dive, pspy, PrivescCheck, les.sh, ligolo-ng, RustScan) into `~/Documents/tools/` |
-| `repos` | Clone pentest cheatsheet/tool/exploit repos into `~/Documents/` |
-| `rust` | Rust toolchain, Starship prompt, Zellij terminal multiplexer |
-| `vscode` | VS Code with extensions (BeardedTheme, Material Icons, IntelliJ keybindings, GitLens, Remote - SSH) |
-| `windows` | Download and extract Sysinternals Suite to `~/Documents/tools/Sysinternals/` |
-
-### Examples
-
-```bash
-# Run only system configuration
-ansible-playbook site.yaml -t system
-
-# Install just Rust and Python tooling
-ansible-playbook site.yaml -t rust,python
-
-# Set up terminal and desktop
-ansible-playbook site.yaml -t terminal,desktop
+ansible-playbook site.yaml --limit kali-target -k -e profiles=web
 ```
 
 ## Roadmap
@@ -121,5 +109,4 @@ ansible-playbook site.yaml -t terminal,desktop
 - Chrome extensions
 - Firefox extensions
 - Offline tag (offline-only tasks)
-- Create categories e.g. Web, Inf, VR etc so not everything needs to be installed for every VM depending on the Job
 - Ability to change password

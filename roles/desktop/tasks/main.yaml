@@ -51,3 +51,6 @@
 - name: Add launchers to XFCE taskbar
   ansible.builtin.include_tasks: _add_taskbar_launcher.yaml
   loop: "{{ desktop_taskbar_launchers }}"
+  loop_control:
+    index_var: desktop_launcher_index
+    label: "{{ item.desktop_file | basename }}"

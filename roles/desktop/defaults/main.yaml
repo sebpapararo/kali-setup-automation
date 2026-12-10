@@ -4,13 +4,20 @@ desktop_apt_packages:
 
 desktop_wallpaper: /usr/share/backgrounds/kali/kali-metal-dark-16x9.png
 
-# Launchers added to the XFCE panel, in panel position order.
-desktop_taskbar_launchers:
-  - { position: 3, desktop_file: "/usr/share/applications/google-chrome.desktop"}
-  - { position: 4, desktop_file: "/usr/share/applications/kali-ghidra.desktop"}
-  - { position: 5, desktop_file: "/usr/share/applications/org.wireshark.Wireshark.desktop"}
-  - { position: 6, desktop_file: "/usr/share/applications/bruno.desktop"}
-  - { position: 7, desktop_file: "/usr/share/applications/burpsuite-pro.desktop"}
-  - { position: 8, desktop_file: "/usr/share/applications/com.microsoft.VSCode.desktop"}
-  - { position: 9, desktop_file: "/usr/share/applications/obsidian.desktop"}
-  - { position: 10, desktop_file: "{{ ansible_facts['env']['HOME'] }}/.local/share/applications/dev.zellij.Zellij.desktop"}
+# Panel position of the first launcher; the rest follow in list order.
+desktop_taskbar_first_position: 3
+
+# Launchers added to the XFCE panel, in panel order. Unlike the tools role's
+# *_by_profile dicts, each entry lists the install profiles it belongs to,
+# because order matters here and the profiles interleave. An entry is added
+# when any of its profiles is selected (dropped only if all of them are unselected).
+desktop_taskbar_launchers_all:
+  - { profiles: [web], desktop_file: "/usr/share/applications/google-chrome.desktop"}
+  - { profiles: [vr], desktop_file: "/usr/share/applications/kali-ghidra.desktop"}
+  - { profiles: [vr], desktop_file: "/usr/share/applications/org.wireshark.Wireshark.desktop"}
+  - { profiles: [web], desktop_file: "/usr/share/applications/bruno.desktop"}
+  - { profiles: [web], desktop_file: "/usr/share/applications/burpsuite-pro.desktop"}
+  - { profiles: [minimal], desktop_file: "/usr/share/applications/com.microsoft.VSCode.desktop"}
+  - { profiles: [minimal], desktop_file: "/usr/share/applications/obsidian.desktop"}
+  - { profiles: [minimal], desktop_file: "{{ ansible_facts['env']['HOME'] }}/.local/share/applications/dev.zellij.Zellij.desktop"}
+desktop_taskbar_launchers: "{{ desktop_taskbar_launchers_all | rejectattr('profiles', 'subset', profiles_available | difference(selected_profiles)) | list }}"

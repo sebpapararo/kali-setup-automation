@@ -1,4 +1,6 @@
 ---
+# Files with a when: belong to one install profile. The rest run for every
+# profile and install whatever their defaults lists hold for the selected ones.
 - name: Install APT packages
   ansible.builtin.import_tasks: apt.yaml
   tags: apt
@@ -14,6 +16,7 @@
 - name: Install Google Chrome
   ansible.builtin.import_tasks: chrome.yaml
   tags: chrome
+  when: "'web' in selected_profiles"
 
 - name: Install Visual Studio Code
   ansible.builtin.import_tasks: vscode.yaml
@@ -39,17 +42,15 @@
   ansible.builtin.import_tasks: bash.yaml
   tags: bash
 
-- name: Install Binary Ninja Free
-  ansible.builtin.import_tasks: binaryninja.yaml
-  tags: binaryninja
-
 - name: Install Burp Suite Professional
   ansible.builtin.import_tasks: burpsuite.yaml
   tags: burpsuite
+  when: "'web' in selected_profiles"
 
 - name: Customise Ghidra
   ansible.builtin.import_tasks: ghidra.yaml
   tags: ghidra
+  when: "'vr' in selected_profiles"
 
 - name: Clone useful repos
   ansible.builtin.import_tasks: repos.yaml
@@ -62,10 +63,12 @@
 - name: Install Nessus
   ansible.builtin.import_tasks: nessus.yaml
   tags: nessus
+  when: "'inf' in selected_profiles"
 
 - name: Install Windows specific tools
   ansible.builtin.import_tasks: windows.yaml
   tags: windows
+  when: "'inf' in selected_profiles"
 
 - name: Install custom tools
   ansible.builtin.import_tasks: custom.yaml

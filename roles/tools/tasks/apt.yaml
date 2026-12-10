@@ -1,5 +1,6 @@
 ---
 - name: Add Trivy signing key
+  when: "['cloud', 'code-review'] | intersect(selected_profiles) | length > 0"
   become: true
   ansible.builtin.get_url:
     url: https://aquasecurity.github.io/trivy-repo/deb/public.key
@@ -7,6 +8,7 @@
     mode: "0644"
 
 - name: Add Trivy APT repository
+  when: "['cloud', 'code-review'] | intersect(selected_profiles) | length > 0"
   become: true
   ansible.builtin.deb822_repository:
     name: trivy
@@ -18,6 +20,7 @@
     state: present
 
 - name: Add Bruno signing key
+  when: "'web' in selected_profiles"
   become: true
   ansible.builtin.get_url:
     url: "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x9FA6017ECABE0266"
@@ -25,12 +28,13 @@
     mode: "0644"
 
 - name: Add Bruno APT repository
+  when: "'web' in selected_profiles"
   become: true
   ansible.builtin.deb822_repository:
     name: bruno
     types: deb
     architectures: amd64
-    uris: http://debian.usebruno.com/
+    uris: https://debian.usebruno.com/
     suites: bruno
     components: stable
     signed_by: /etc/apt/keyrings/bruno.asc
@@ -81,6 +85,7 @@
     purge: true
 
 - name: Perform first run of Nuclei to download templates
+  when: "'web' in selected_profiles"
   ansible.builtin.command:
     cmd: /usr/bin/nuclei -update-templates
   changed_when: true

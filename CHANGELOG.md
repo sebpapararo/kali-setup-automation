@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.0.0] - 10-12-2026
+
+### Added
+
+- Install profiles (`minimal`, `web`, `inf`, `vr`, `cloud`, `code-review`, `full`), chosen with `-e profiles=web,inf` or per host in the inventory. Tool lists in `defaults/` are grouped by profile, and profile-specific task files are skipped unless their profile is selected
+- Profile column in the README tool tag table
+
+### Changed
+
+- **Breaking:** a bare `ansible-playbook site.yaml` now installs only the `minimal` profile. Use `-e profiles=full` to get the old install-everything behaviour
+- Taskbar launcher positions now come from list order (starting at `desktop_taskbar_first_position`), so the icons stay together when some launchers are filtered out by profile
+
+### Removed
+
+- Binary Ninja (the `binaryninja` tag, its task file, desktop entry template and logo). Existing installs are left in place
+
 ## [1.16.0] - 11-11-2026
 
 ### Added

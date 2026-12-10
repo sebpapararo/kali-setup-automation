@@ -9,9 +9,10 @@
   ansible.builtin.set_fact:
     desktop_panel_plugin_ids: "{{ desktop_panel_plugin_ids_raw.stdout_lines[2:] | map('int') | list }}"
 
-- name: Find next available plugin ID
+- name: Find next available plugin ID and this launcher's panel position
   ansible.builtin.set_fact:
     desktop_next_plugin_id: "{{ (desktop_panel_plugin_ids | max) + 1 }}"
+    desktop_launcher_position: "{{ desktop_taskbar_first_position + desktop_launcher_index }}"
 
 - name: Create launcher directory
   ansible.builtin.file:
@@ -47,5 +48,8 @@
     channel: xfce4-panel
     property: /panels/panel-1/plugin-ids
     value_type: int
-    value: "{{ desktop_panel_plugin_ids[: item.position] + [desktop_next_plugin_id | int] + desktop_panel_plugin_ids[item.position :] }}"
+    value: >-
+      {{ desktop_panel_plugin_ids[:desktop_launcher_position | int]
+         + [desktop_next_plugin_id | int]
+         + desktop_panel_plugin_ids[desktop_launcher_position | int:] }}
     force_array: true
