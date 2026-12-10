@@ -14,7 +14,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 
 - **Breaking:** a bare `ansible-playbook site.yaml` now installs only the `minimal` profile. Use `-e profiles=full` to get the old install-everything behaviour
-- Taskbar launcher positions now come from list order (starting at `desktop_taskbar_first_position`), so the icons stay together when some launchers are filtered out by profile
+- The desktop role now reconciles the XFCE panel instead of editing it by position, so reruns with any mix of profiles converge. Default items are removed by ID, type and items; launchers have fixed plugin IDs (`id` in `desktop_taskbar_launchers_all`) and follow list order, after the menu and Firefox launcher. Leftover launchers from earlier runs are removed
+
+- Crates are installed with `cargo-binstall` (installed right after rustup), which downloads prebuilt binaries where a crate publishes them and only compiles as a fallback (`rusthound-ce` has none). Crates already installed by an earlier `cargo install` are left alone
 
 ### Removed
 

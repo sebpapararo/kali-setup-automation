@@ -18,6 +18,13 @@
         tools_nvm_version: "{{ (tools_nvm_version_response.content | from_json).tag_name }}"
       when: not tools_nvm_installed.stat.exists
 
+    # The nvm installer refuses to run if NVM_DIR is set but doesn't exist yet.
+    - name: Create the nvm directory
+      ansible.builtin.file:
+        path: "{{ ansible_facts['env']['HOME'] }}/.config/nvm"
+        state: directory
+        mode: "0755"
+
     # The version lookup above is skipped when nvm is already installed, in which
     # case the installer is never downloaded and the fallback branch is unused.
     - name: Install nvm

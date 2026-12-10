@@ -73,6 +73,7 @@
 - name: Install custom tools
   ansible.builtin.import_tasks: custom.yaml
   tags: custom
+  when: "['web', 'inf'] | intersect(selected_profiles) | length > 0"
 
 - name: Install & configure Obsidian
   ansible.builtin.import_tasks: obsidian.yaml

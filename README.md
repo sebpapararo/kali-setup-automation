@@ -24,9 +24,9 @@ Reboot afterwards for all changes to take effect.
 
 | Profile | Adds |
 |---------|------|
-| `minimal` | System, SSH, terminal and desktop customisation; Rust (Starship, Zellij), Go, Node.js, uv, Docker, VS Code, Obsidian, SecLists, CyberChef, custom scripts |
-| `web` | Burp Suite Pro, Chrome, Bruno, feroxbuster, nuclei, gowitness, sstimap, xsstrike, wpprobe, git-dumper, PayloadsAllTheThings, HackTricks, testssl.sh |
-| `inf` | BloodHound, NetExec, bloodyAD, evil-winrm, RustHound-CE, enum4linux-ng, ligolo-ng, pspy, PrivescCheck, Sysinternals, Nessus, penelope, InternalAllTheThings, LOLBAS, GTFOBins |
+| `minimal` | System, SSH, terminal and desktop customisation; Rust (Starship, Zellij), Go, Node.js, uv, Docker, VS Code, Obsidian, CyberChef |
+| `web` | SecLists, custom scripts, Burp Suite Pro, Chrome, Bruno, feroxbuster, nuclei, gowitness, sstimap, xsstrike, wpprobe, git-dumper, PayloadsAllTheThings, HackTricks, testssl.sh |
+| `inf` | SecLists, custom scripts, BloodHound, NetExec, bloodyAD, evil-winrm, RustHound-CE, enum4linux-ng, ligolo-ng, pspy, PrivescCheck, Sysinternals, Nessus, penelope, InternalAllTheThings, LOLBAS, GTFOBins |
 | `vr` | Ghidra (custom theme), gdb + pwndbg, lldb, pwntools, angr, checksec, jadx, pwnellij |
 | `cloud` | awscli, kubectl, Trivy, dive |
 | `code-review` | Trivy, gitleaks, Trufflehog, Opengrep, bandit, tokei |
@@ -71,7 +71,7 @@ ansible-playbook site.yaml -t burpsuite -e profiles=web   # without -e, burpsuit
 | `bash` | all | Upstream installer scripts (pwndbg, pwnellij, Opengrep, Trufflehog) |
 | `burpsuite` | web | Latest Burp Suite Professional |
 | `chrome` | web | Google Chrome |
-| `custom` | minimal | In-house scripts to `~/Documents/tools/custom/` |
+| `custom` | web, inf | In-house scripts to `~/Documents/tools/custom/` |
 | `docker` | minimal | Docker CE with compose and buildx plugins |
 | `gem` | all | Ruby gems (evil-winrm) |
 | `ghidra` | vr | Ghidra theme and CodeBrowser config |
@@ -82,7 +82,7 @@ ansible-playbook site.yaml -t burpsuite -e profiles=web   # without -e, burpsuit
 | `python` | all | pip/pipx tools and uv |
 | `releases` | all | GitHub release downloads (checksec, dive, pspy, PrivescCheck, les.sh, ligolo-ng, RustScan) into `~/Documents/tools/` |
 | `repos` | all | Cheatsheet/tool/exploit repos cloned into `~/Documents/` |
-| `rust` | all | Rust toolchain and crates (Starship, Zellij, RustHound-CE) |
+| `rust` | all | Rust toolchain, cargo-binstall, and crates via prebuilt binaries where available (Starship, Zellij, RustHound-CE) |
 | `vscode` | minimal | VS Code with extensions |
 | `windows` | inf | Sysinternals Suite to `~/Documents/tools/Sysinternals/` |
 

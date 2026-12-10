@@ -17,7 +17,6 @@ tools_apt_packages_by_profile:
     - ipcalc
     - jq
     - name-that-hash
-    - seclists
     - xrdp
   web:
     - bruno
@@ -25,6 +24,7 @@ tools_apt_packages_by_profile:
     - gowitness
     - nuclei
     - sstimap
+    - seclists
     - wpprobe
     - xsstrike
   inf:
@@ -42,6 +42,7 @@ tools_apt_packages_by_profile:
     - nbtscan-unixwiz
     - odat
     - rustscan
+    - seclists
     - sippts
     - snmp-mibs-downloader
   vr:

@@ -20,7 +20,7 @@
     regexp: '^URIs: http://'
     line: 'URIs: https://http.kali.org/kali/'
 
-- name: Upgrade all packages (will take a while)
+- name: Upgrade all APT packages (may take a while)
   become: true
   ansible.builtin.apt:
     upgrade: full

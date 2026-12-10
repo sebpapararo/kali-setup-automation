@@ -53,30 +53,35 @@
     state: absent
     pkg: "{{ tools_apt_packages_absent }}"
 
-- name: Check rockyou.txt.gz hasn't already been removed
-  ansible.builtin.stat:
-    path: "/usr/share/seclists/Passwords/Leaked-Databases/rockyou.txt.tar.gz"
-  register: tools_rockyou_gz
+# Only with SecLists installed: otherwise there is no extracted rockyou.txt to
+# replace Kali's own /usr/share/wordlists/rockyou.txt.gz, which would be lost.
+- name: Extract rockyou.txt from SecLists
+  when: "['web', 'inf'] | intersect(selected_profiles) | length > 0"
+  block:
+    - name: Check rockyou.txt.gz hasn't already been removed
+      ansible.builtin.stat:
+        path: "/usr/share/seclists/Passwords/Leaked-Databases/rockyou.txt.tar.gz"
+      register: tools_rockyou_gz
 
-- name: Extract rockyou.txt
-  when: tools_rockyou_gz.stat.exists
-  become: true
-  ansible.builtin.unarchive:
-    src: /usr/share/seclists/Passwords/Leaked-Databases/rockyou.txt.tar.gz
-    dest: /usr/share/seclists/Passwords/Leaked-Databases
-    remote_src: true
-    owner: root
-    group: root
-    mode: '0644'
+    - name: Extract rockyou.txt
+      when: tools_rockyou_gz.stat.exists
+      become: true
+      ansible.builtin.unarchive:
+        src: /usr/share/seclists/Passwords/Leaked-Databases/rockyou.txt.tar.gz
+        dest: /usr/share/seclists/Passwords/Leaked-Databases
+        remote_src: true
+        owner: root
+        group: root
+        mode: '0644'
 
-- name: Remove compressed copies of rockyou.txt
-  become: true
-  ansible.builtin.file:
-    path: "{{ item }}"
-    state: absent
-  loop:
-    - /usr/share/seclists/Passwords/Leaked-Databases/rockyou.txt.tar.gz
-    - /usr/share/wordlists/rockyou.txt.gz
+    - name: Remove compressed copies of rockyou.txt
+      become: true
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /usr/share/seclists/Passwords/Leaked-Databases/rockyou.txt.tar.gz
+        - /usr/share/wordlists/rockyou.txt.gz
 
 - name: Remove dependencies that are no longer required and purge their configuration files
   become: true
