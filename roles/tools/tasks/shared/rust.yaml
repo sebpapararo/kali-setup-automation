@@ -2,7 +2,7 @@
 - name: Install the Rust toolchain
   block:
     - name: Install rustup
-      ansible.builtin.include_tasks: _install_script.yaml
+      ansible.builtin.include_tasks: shared/_install_script.yaml
       vars:
         tools_install_script:
           name: rustup
@@ -14,6 +14,8 @@
     - name: Configure ~/.zshrc to source Cargo environment
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.zshrc"
+        create: true
+        mode: "0644"
         marker: "# {mark} ANSIBLE MANAGED BLOCK - Cargo env"
         append_newline: true
         prepend_newline: true
@@ -21,7 +23,7 @@
           . "$HOME/.cargo/env"
 
     - name: Install cargo-binstall
-      ansible.builtin.include_tasks: _install_script.yaml
+      ansible.builtin.include_tasks: shared/_install_script.yaml
       vars:
         tools_install_script:
           name: cargo-binstall
@@ -55,6 +57,8 @@
     - name: Configure ~/.zshrc to use starship & zellij
       ansible.builtin.blockinfile:
         path: "{{ ansible_facts['env']['HOME'] }}/.zshrc"
+        create: true
+        mode: "0644"
         marker: "# {mark} ANSIBLE MANAGED BLOCK - starship & zellij"
         append_newline: true
         prepend_newline: true

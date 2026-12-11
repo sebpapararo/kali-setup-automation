@@ -9,9 +9,11 @@
 #   become:  run the installer as root                          (default: false)
 #   env:     environment variables for the installer            (default: none)
 #
-# Callers with several tools loop over a list from defaults/main.yaml with
-# loop_var: tools_install_script (see bash.yaml); single-tool callers pass one
-# dict via vars: (see rust.yaml, python.yaml, node.yaml).
+# Include it as shared/_install_script.yaml: include paths resolve against the
+# role's tasks/ directory, from any subfolder. Callers with several tools loop
+# over a list from defaults/main/ with loop_var: tools_install_script (see
+# shared/bash.yaml); single-tool callers pass one dict via vars: (see
+# shared/rust.yaml, python.yaml, node.yaml).
 
 - name: Check for an existing install of {{ tools_install_script.name }}
   ansible.builtin.stat:

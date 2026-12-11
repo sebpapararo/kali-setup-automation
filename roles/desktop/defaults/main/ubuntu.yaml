@@ -1,0 +1,5 @@
+---
+# Ubuntu (GNOME) data for the desktop role, read by ubuntu/dock.yaml.
+
+# Empty keeps Ubuntu's stock wallpaper.
+desktop_ubuntu_wallpaper: ""

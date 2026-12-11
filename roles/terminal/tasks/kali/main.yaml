@@ -1,0 +1,17 @@
+---
+# Kali recipe for the terminal role. Kali already logs in to zsh.
+- name: Install better terminal tools
+  ansible.builtin.import_tasks: shared/packages.yaml
+
+- name: Install the FiraCode Nerd Font
+  ansible.builtin.import_tasks: shared/fonts.yaml
+
+- name: Kali qterminal settings
+  ansible.builtin.import_tasks: kali/qterminal.yaml
+  tags: qterminal
+
+- name: Shell aliases
+  ansible.builtin.import_tasks: shared/aliases.yaml
+
+- name: Vim config
+  ansible.builtin.import_tasks: shared/vimrc.yaml

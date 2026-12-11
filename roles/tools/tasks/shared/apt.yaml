@@ -48,6 +48,7 @@
     pkg: "{{ tools_apt_packages }}"
 
 - name: Remove unnecessary tools
+  when: tools_apt_packages_absent | length > 0
   become: true
   ansible.builtin.apt:
     state: absent

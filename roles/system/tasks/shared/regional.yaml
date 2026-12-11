@@ -1,4 +1,5 @@
 ---
+# Debian family: debconf, locale_gen and dpkg-reconfigure.
 - name: Set default locale to {{ system_locale }}
   become: true
   ansible.builtin.debconf:

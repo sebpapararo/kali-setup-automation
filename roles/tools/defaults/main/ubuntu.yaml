@@ -1,0 +1,27 @@
+---
+# Ubuntu data for the tools role; shared.yaml selects it by target_platform.
+# Only the profiles Ubuntu supports (see platforms_supported) need a key.
+
+# Installed from Ubuntu's own repositories plus the third-party repositories
+# registered at the top of shared/apt.yaml. Compared with Kali: no CyberChef,
+# goshs or name-that-hash (Kali-only), no xrdp (needs an Xorg session, which
+# GNOME on Ubuntu no longer has), and awscli/kubectl come from
+# ubuntu/cloud_cli.yaml.
+tools_ubuntu_apt_packages_by_profile:
+  minimal:
+    - build-essential
+    - cmake
+    - flameshot
+    - ipcalc
+    - jq
+    - nmap
+  cloud:
+    - trivy
+  code-review:
+    - trivy
+    - tokei
+    - gitleaks
+
+tools_ubuntu_docker_repo:
+  uri: https://download.docker.com/linux/ubuntu
+  suite: "{{ ansible_facts['distribution_release'] }}"

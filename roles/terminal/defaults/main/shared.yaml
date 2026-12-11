@@ -4,3 +4,5 @@ terminal_apt_packages:
   - fd-find
   - ripgrep
   - fzf
+  - vim
+  - zsh

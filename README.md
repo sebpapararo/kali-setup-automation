@@ -1,25 +1,36 @@
-# kali-setup-automation
+# workstation-loadouts
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Platform](https://img.shields.io/badge/platform-Kali%20Linux-557C94?logo=kalilinux&logoColor=white)
-![Lint](https://github.com/sebpapararo/kali-setup-automation/actions/workflows/lint.yaml/badge.svg)
+![Kali](https://img.shields.io/badge/platform-Kali%20Linux-557C94?logo=kalilinux&logoColor=white)
+![Ubuntu](https://img.shields.io/badge/platform-Ubuntu%2026.04-E95420?logo=ubuntu&logoColor=white)
+![Lint](https://github.com/sebpapararo/workstation-loadouts/actions/workflows/lint.yaml/badge.svg)
 
-Ansible playbook that configures a Kali Linux workstation: system settings, terminal and desktop customisation, dev tools and security tooling. Install profiles control how much of the tooling gets installed.
+Ansible playbook that configures a Kali Linux security workstation or an Ubuntu 26.04 dev box: system settings, terminal and desktop customisation, dev tools and security tooling. The platform is detected automatically; install profiles control how much of the tooling gets installed.
 
 ## Quickstart
 
-Works on a Kali install with the Xfce desktop, with or without the installer's tool collections (top10/default/large).
+Works on a Kali install with the Xfce desktop, with or without the installer's tool collections (top10/default/large), and on Ubuntu 26.04 Desktop (GNOME).
 
 ```bash
-sudo apt install -y pipx   # not included when the tool collections are unticked
+sudo apt install -y pipx   # Kali: not included when the tool collections are unticked; Ubuntu: never included
+pipx ensurepath && exec "$SHELL"
 pipx install --include-deps ansible
 
 ansible-playbook site.yaml                       # minimal profile (prompts for sudo password)
 ansible-playbook site.yaml -e profiles=web,inf   # minimal + web + inf
-ansible-playbook site.yaml -e profiles=full      # everything
+ansible-playbook site.yaml -e profiles=full      # every profile the platform supports
 ```
 
 Reboot afterwards for all changes to take effect.
+
+## Platforms
+
+The platform comes from the target's facts; anything else fails before any changes are made.
+
+| Platform | Desktop | Profiles | Notes |
+|----------|---------|----------|-------|
+| Kali Linux | Xfce | all | |
+| Ubuntu 26.04 | GNOME | `minimal`, `cloud`, `code-review` | Dev box, not a security workstation. zsh becomes the login shell. Kali-only packages (CyberChef, goshs, name-that-hash) and xrdp are left out; kubectl and the AWS CLI come from upstream. |
 
 ## Profiles
 
@@ -33,9 +44,9 @@ Reboot afterwards for all changes to take effect.
 | `vr` | Ghidra (custom theme), gdb + pwndbg, lldb, pwntools, angr, checksec, jadx, pwnellij |
 | `cloud` | awscli, kubectl, Trivy, dive |
 | `code-review` | Trivy, gitleaks, Trufflehog, Opengrep, bandit, tokei |
-| `full` | All of the above |
+| `full` | All of the above that the platform supports |
 
-Full package lists are in `roles/*/defaults/main.yaml`. To give a host its own default, set `profiles: [web, inf]` on it in `inventory/hosts.yaml`; `-e` still overrides it.
+Full package lists are in `roles/*/defaults/main/` (`shared.yaml`, plus one file per platform). To give a host its own default, set `profiles: [web, inf]` on it in `inventory/hosts.yaml`; `-e` still overrides it.
 
 ## Tags
 
@@ -51,20 +62,21 @@ ansible-playbook site.yaml -t burpsuite -e profiles=web   # without -e, burpsuit
 | `system` | All system sub-tags below |
 | `ssh` | Generate an ed25519 SSH keypair and SSH config |
 | `tools` | All tool sub-tags below |
-| `terminal` | bat, fd-find, ripgrep, fzf, FiraCode Nerd Font, shell aliases, vim config |
-| `desktop` | Wallpaper and taskbar launchers |
+| `terminal` | bat, fd-find, ripgrep, fzf, zsh, FiraCode Nerd Font, shell aliases, vim config; `qterminal` (Kali) and `shell` (Ubuntu: zsh as login shell) sub-tags |
+| `desktop` | Wallpaper and taskbar launchers (`panel` on Kali, `dock` on Ubuntu) |
 
 **System sub-tags**
 
-| Tag | Description |
-|-----|-------------|
-| `autologin` | Autologin for the current user |
-| `cleanup` | Remove unused home directories (Music, Pictures, etc.) |
-| `git` | Global Git defaults |
-| `regional` | Locale, keyboard, timezone |
-| `shared_folder` | VMware shared folders via `/etc/fstab` |
-| `upgrade` | APT sources modernisation and full upgrade |
-| `xfce` | Disable power management, screensaver and screen lock |
+| Tag | Platform | Description |
+|-----|----------|-------------|
+| `autologin` | all | Autologin for the current user (LightDM on Kali, GDM on Ubuntu) |
+| `cleanup` | all | Remove unused home directories (Music, Pictures, etc.) |
+| `git` | all | Global Git defaults |
+| `gnome` | ubuntu | Disable idle blanking, sleep and screen lock; set the keyboard layout |
+| `regional` | all | Locale, keyboard, timezone |
+| `shared_folder` | all | VMware shared folders via `/etc/fstab` (VMware guests only) |
+| `upgrade` | all | Full upgrade; on Kali, also APT sources modernisation and HTTPS |
+| `xfce` | kali | Disable power management, screensaver and screen lock |
 
 **Tool sub-tags** (Profile "all" = runs for any profile, installing the selected profiles' share)
 
@@ -74,6 +86,7 @@ ansible-playbook site.yaml -t burpsuite -e profiles=web   # without -e, burpsuit
 | `bash` | all | Upstream installer scripts (pwndbg, pwnellij, Opengrep, Trufflehog) |
 | `burpsuite` | web | Latest Burp Suite Professional |
 | `chrome` | web | Google Chrome |
+| `cloud_cli` | cloud (Ubuntu only) | kubectl from pkgs.k8s.io and the AWS CLI v2 installer |
 | `custom` | web, inf | In-house scripts to `~/Documents/tools/custom/` |
 | `docker` | minimal | Docker CE with compose and buildx plugins |
 | `gem` | all | Ruby gems (evil-winrm) |
@@ -86,8 +99,8 @@ ansible-playbook site.yaml -t burpsuite -e profiles=web   # without -e, burpsuit
 | `releases` | all | GitHub release downloads (checksec, dive, pspy, PrivescCheck, les.sh, ligolo-ng, RustScan) into `~/Documents/tools/` |
 | `repos` | all | Cheatsheet/tool/exploit repos cloned into `~/Documents/` |
 | `rust` | all | Rust toolchain, cargo-binstall, and crates via prebuilt binaries where available (Starship, Zellij, RustHound-CE) |
+| `sysinternals` | inf | Sysinternals Suite to `~/Documents/tools/Sysinternals/` |
 | `vscode` | minimal | VS Code with extensions |
-| `windows` | inf | Sysinternals Suite to `~/Documents/tools/Sysinternals/` |
 
 ## Running Against a Remote Host
 

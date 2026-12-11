@@ -1,0 +1,17 @@
+---
+# Ubuntu recipe for the terminal role.
+- name: Install better terminal tools
+  ansible.builtin.import_tasks: shared/packages.yaml
+
+- name: Install the FiraCode Nerd Font
+  ansible.builtin.import_tasks: shared/fonts.yaml
+
+- name: Make zsh the login shell
+  ansible.builtin.import_tasks: ubuntu/shell.yaml
+  tags: shell
+
+- name: Shell aliases
+  ansible.builtin.import_tasks: shared/aliases.yaml
+
+- name: Vim config
+  ansible.builtin.import_tasks: shared/vimrc.yaml

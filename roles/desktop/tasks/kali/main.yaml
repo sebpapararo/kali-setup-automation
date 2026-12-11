@@ -1,0 +1,5 @@
+---
+# Kali recipe for the desktop role.
+- name: Xfce wallpaper and panel launchers
+  ansible.builtin.import_tasks: kali/panel.yaml
+  tags: panel

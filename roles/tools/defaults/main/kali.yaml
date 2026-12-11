@@ -1,0 +1,75 @@
+---
+# Kali data for the tools role; shared.yaml selects it by target_platform.
+
+# Installed from Kali's own repositories plus the third-party repositories
+# registered at the top of shared/apt.yaml.
+tools_kali_apt_packages_by_profile:
+  minimal:
+    - build-essential
+    - cmake
+    - cyberchef
+    - flameshot
+    - goshs
+    - ipcalc
+    - jq
+    - name-that-hash
+    - nmap
+    - xrdp
+  web:
+    - bruno
+    - feroxbuster
+    - gowitness
+    - nuclei
+    - sstimap
+    - seclists
+    - wpprobe
+    - xsstrike
+  inf:
+    - ntpsec
+    - bettercap
+    - bloodhound
+    - cupp
+    - enum4linux-ng
+    - ipmitool
+    - legba
+    - libreadline-dev
+    - lynis
+    - mdns-scan
+    - mongodb-clients
+    - nbtscan-unixwiz
+    - odat
+    - rustscan
+    - seclists
+    - sippts
+    - snmp-mibs-downloader
+  vr:
+    - openjdk-25-jdk
+    - wireshark
+    - clangd
+    - gdb
+    - gdbserver
+    - ghidra
+    - jadx
+    - lldb
+    - ltrace
+    - strace
+  cloud:
+    - awscli
+    - kubectl
+    - trivy
+  code-review:
+    - trivy
+    - tokei
+    - gitleaks
+
+# Kali ships these, but we install better versions elsewhere in the role:
+# burpsuite via kali/burpsuite.yaml, evil-winrm via the gem in kali/gem.yaml.
+tools_kali_apt_packages_absent:
+  - burpsuite
+  - evil-winrm
+
+# Kali tracks Debian testing, which Docker has no suite for, so it uses the
+# latest Debian stable one.
+tools_kali_docker_repo:
+  uri: https://download.docker.com/linux/debian
+  suite: bookworm

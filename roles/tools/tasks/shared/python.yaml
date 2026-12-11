@@ -34,7 +34,7 @@
   loop: "{{ tools_pipx_injections }}"
 
 - name: Install uv
-  ansible.builtin.include_tasks: _install_script.yaml
+  ansible.builtin.include_tasks: shared/_install_script.yaml
   vars:
     tools_install_script:
       name: uv

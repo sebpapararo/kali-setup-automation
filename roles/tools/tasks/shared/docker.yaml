@@ -4,7 +4,7 @@
   block:
     - name: Add Docker signing key
       ansible.builtin.get_url:
-        url: https://download.docker.com/linux/debian/gpg
+        url: "{{ tools_docker_repo.uri }}/gpg"
         dest: /etc/apt/keyrings/docker.asc
         mode: '0644'
 
@@ -12,8 +12,8 @@
       ansible.builtin.deb822_repository:
         name: docker
         types: deb
-        uris: https://download.docker.com/linux/debian
-        suites: bookworm
+        uris: "{{ tools_docker_repo.uri }}"
+        suites: "{{ tools_docker_repo.suite }}"
         components: stable
         architectures: amd64
         signed_by: /etc/apt/keyrings/docker.asc
