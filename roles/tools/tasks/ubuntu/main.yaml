@@ -1,6 +1,6 @@
 ---
-# Ubuntu recipe for the tools role. Ubuntu supports only the minimal, cloud
-# and code-review profiles, so the web/inf/vr files under kali/ aren't used.
+# Ubuntu recipe for the tools role. Ubuntu supports the minimal, vr, cloud
+# and code-review profiles, so the web/inf files under kali/ aren't used.
 - name: Install APT packages
   ansible.builtin.import_tasks: shared/apt.yaml
   tags: apt
@@ -9,6 +9,11 @@
   ansible.builtin.import_tasks: ubuntu/cloud_cli.yaml
   tags: cloud_cli
   when: "'cloud' in selected_profiles"
+
+- name: Allow Wireshark packet capture without root
+  ansible.builtin.import_tasks: shared/wireshark.yaml
+  tags: wireshark
+  when: "'vr' in selected_profiles"
 
 - name: Install Rust toolchain
   ansible.builtin.import_tasks: shared/rust.yaml
@@ -37,6 +42,21 @@
 - name: Install tools via bash
   ansible.builtin.import_tasks: shared/bash.yaml
   tags: bash
+
+- name: Install Ghidra
+  ansible.builtin.import_tasks: ubuntu/ghidra_install.yaml
+  tags: ghidra
+  when: "'vr' in selected_profiles"
+
+- name: Customise Ghidra
+  ansible.builtin.import_tasks: shared/ghidra.yaml
+  tags: ghidra
+  when: "'vr' in selected_profiles"
+
+- name: Install jadx
+  ansible.builtin.import_tasks: ubuntu/jadx.yaml
+  tags: jadx
+  when: "'vr' in selected_profiles"
 
 - name: Clone useful repos
   ansible.builtin.import_tasks: shared/repos.yaml

@@ -26,5 +26,5 @@ platforms_supported:
     profiles: [minimal, web, inf, vr, cloud, code-review]
   ubuntu:
     match: { distribution: Ubuntu }
-    profiles: [minimal, cloud, code-review]
+    profiles: [minimal, vr, cloud, code-review]
     versions: ['26.04']

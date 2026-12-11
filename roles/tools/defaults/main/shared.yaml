@@ -14,6 +14,7 @@ tools_apt_packages: >-
      | map(attribute='value') | flatten | unique }}
 tools_apt_packages_absent: "{{ lookup('vars', 'tools_' ~ target_platform ~ '_apt_packages_absent', default=[]) }}"
 tools_docker_repo: "{{ lookup('vars', 'tools_' ~ target_platform ~ '_docker_repo') }}"
+tools_ghidra_install_dir: "{{ lookup('vars', 'tools_' ~ target_platform ~ '_ghidra_install_dir') }}"
 
 tools_pip_packages_by_profile:
   vr:
@@ -98,7 +99,8 @@ tools_git_repos: >-
   {{ tools_git_repos_by_profile | dict2items | selectattr('key', 'in', selected_profiles)
      | map(attribute='value') | flatten | unique }}
 
-# Tools installed by running an upstream installer script; consumed by shared/bash.yaml.
+# Tools installed by running an upstream installer script on every platform;
+# consumed by shared/bash.yaml.
 # See shared/_install_script.yaml for the schema. rustup, uv and nvm use the same
 # mechanism but are declared next to the surrounding logic in their own task files.
 tools_install_scripts_by_profile:
@@ -123,6 +125,10 @@ tools_install_scripts_by_profile:
       become: true
       args:
         - -b /usr/local/bin
+# Merged with the platform's own tools_<platform>_install_scripts_by_profile,
+# for tools another platform gets from its package manager.
 tools_install_scripts: >-
-  {{ tools_install_scripts_by_profile | dict2items | selectattr('key', 'in', selected_profiles)
+  {{ ((tools_install_scripts_by_profile | dict2items)
+      + (lookup('vars', 'tools_' ~ target_platform ~ '_install_scripts_by_profile', default={}) | dict2items))
+     | selectattr('key', 'in', selected_profiles)
      | map(attribute='value') | flatten | unique }}

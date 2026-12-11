@@ -13,6 +13,7 @@
 desktop_taskbar_launchers_all:
   - { id: 1001, profiles: [web], desktop_file: "/usr/share/applications/google-chrome.desktop"}
   - { id: 1002, profiles: [vr], desktop_file: "/usr/share/applications/kali-ghidra.desktop"}
+  - { id: 1009, profiles: [vr], desktop_file: "/usr/share/applications/ghidra.desktop"}
   - { id: 1003, profiles: [vr], desktop_file: "/usr/share/applications/org.wireshark.Wireshark.desktop"}
   - { id: 1004, profiles: [web], desktop_file: "/usr/share/applications/bruno.desktop"}
   - { id: 1005, profiles: [web], desktop_file: "/usr/share/applications/burpsuite-pro.desktop"}

@@ -6,6 +6,9 @@ terminal_apt_packages:
   - fzf
   - vim
   - zsh
+  # Sourced by Kali's stock .zshrc, and by ubuntu/shell.yaml on Ubuntu.
+  - zsh-syntax-highlighting
+  - zsh-autosuggestions
   # "Fira Code", the family the Zellij config and Ghidra theme use. Kali ships
   # it by default; Ubuntu doesn't. The Nerd Font in shared/fonts.yaml registers
   # as "FiraCode Nerd Font", a different family.

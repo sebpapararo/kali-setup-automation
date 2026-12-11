@@ -8,22 +8,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Ubuntu 26.04 Desktop (GNOME) support as a dev box, with the `minimal`, `cloud` and `code-review` profiles. The platform is detected from the target's facts (`target_platform`); unsupported distros or versions, and profiles a platform doesn't support, fail before any changes are made. `full` now means every profile the platform supports
-- Ubuntu-specific tasks under `tasks/ubuntu/`: GDM autologin, GNOME idle/sleep/lock and keyboard layout (`gnome` tag), wallpaper and dock favourites reconciled like the XFCE panel, a smaller dock (20px icons) without App Center and Help, and new desktop icons placed from the top-left corner (`dock` tag), zsh as the login shell with basic history and completion, and a `~/.zprofile` that sources `~/.profile` so `~/.local/bin` is on PATH (`shell` tag), and kubectl (pkgs.k8s.io) plus AWS CLI v2 for the `cloud` profile
-- Platforms table in the README, and Platform column for the system tags
+- Ubuntu 26.04 Desktop (GNOME) support as a dev box, with the `minimal`, `vr`, `cloud` and `code-review` profiles. The platform is detected from the target's facts (`target_platform`); unsupported distros or versions, and profiles a platform doesn't support, fail before any changes are made. `full` now means every profile the platform supports
+- Ubuntu-specific tasks under `tasks/ubuntu/`:
+  - `autologin`: GDM autologin
+  - `gnome`: no idle blanking, sleep or screen lock; keyboard layout
+  - `dock`: wallpaper, dock favourites reconciled like the XFCE panel, 20px dock icons, App Center and Help taken off the dock, and new desktop icons placed from the top-left corner
+  - `shell`: zsh as the login shell with history, Kali-style completion, `ls` colours, syntax highlighting and autosuggestions, and a `~/.zprofile` that sources `~/.profile` so `~/.local/bin` is on PATH
+  - `cloud_cli` (`cloud` profile): kubectl from pkgs.k8s.io and the AWS CLI v2 installer
+  - `ghidra` and new `jadx` tags (`vr` profile): the latest Ghidra and jadx releases from GitHub under `/opt`, with a Ghidra desktop entry and dock launcher
+  - goshs (`minimal` profile, `bash` tag) from its upstream installer script, through a new per-platform `tools_<platform>_install_scripts_by_profile` list merged into `tools_install_scripts`
+- `wireshark` tag (`vr` profile): packet capture without root on both platforms, via wireshark-common's debconf answer and the `wireshark` group. Kali already set this up; Ubuntu didn't
+- `ll` and `llah` shell aliases, and `ls --color=auto` on both platforms
+- Platforms table in the README, and Platform columns for the system and tool tags
 
 ### Changed
 
-- **Restructure for more platforms:** each role's `tasks/main.yaml` now only dispatches to `tasks/<platform>/main.yaml`, the platform's complete recipe. Recipes import their own files plus reusable ones from `tasks/shared/`. Defaults moved to `defaults/main/` (`shared.yaml` plus one file per platform, with `<role>_<platform>_*` variables). Each platform has its own complete package lists: Ubuntu's leaves out CyberChef, goshs, name-that-hash and xrdp (which needs an Xorg session). New `panel` and `qterminal` tags. Behaviour on Kali is unchanged
+- **Restructure for more platforms:** each role's `tasks/main.yaml` now only dispatches to `tasks/<platform>/main.yaml`, the platform's complete recipe. Recipes import their own files plus reusable ones from `tasks/shared/`. Defaults moved to `defaults/main/` (`shared.yaml` plus one file per platform, with `<role>_<platform>_*` variables). Each platform has its own complete package lists: Ubuntu's leaves out CyberChef, name-that-hash and xrdp (which needs an Xorg session). New `panel` and `qterminal` tags
 - Platforms are detected by a `match` dict of facts in `platforms_supported`, ready for distributions whose names don't lowercase to the platform key (`Archlinux`) and for Windows (`os_family`)
 - **Breaking:** the `windows` tag is now `sysinternals` (`kali/windows.yaml` is now `kali/sysinternals.yaml`), so it isn't mistaken for a Windows platform
+- `kali/ghidra.yaml` is now `shared/ghidra.yaml`, reading Ghidra's install directory from `tools_<platform>_ghidra_install_dir`
+- Docker's APT repository follows the platform: Debian `trixie` (the current stable, previously `bookworm`) on Kali, Ubuntu's own release on Ubuntu
 - `display_skipped_hosts = False` in `ansible.cfg`, so a run doesn't list every other platform's tasks as skipped
 - The nvm installer always adds its loader to `~/.zshrc`, rather than to the rc file of whichever shell ran the playbook
-- Docker's APT repository follows the platform (Debian `bookworm` on Kali, Ubuntu's own release on Ubuntu)
 - `shared_folder` only runs on VMware guests
 - `.zshrc` blocks create the file if it is missing
 - The inventory uses `/usr/bin/python3` as the interpreter, which exists on both platforms
-- `zsh`, `vim` and `fonts-firacode` (the "Fira Code" family the Zellij config and Ghidra theme use, missing on Ubuntu) are installed explicitly, and on Ubuntu `dconf-cli` and `python3-psutil` (for the `dconf` module)
+- `zsh`, `vim`, `zsh-syntax-highlighting`, `zsh-autosuggestions` and `fonts-firacode` (the "Fira Code" family the Zellij config and Ghidra theme use, missing on Ubuntu) are installed explicitly, and on Ubuntu `dconf-cli` and `python3-psutil` (for the `dconf` module)
 
 ## [2.0.0] - 10-12-2026
 

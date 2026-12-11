@@ -22,7 +22,7 @@
           emulate sh -c '. "$HOME/.profile"'
       fi
 
-- name: Add history, completion and key bindings to ~/.zshrc
+- name: Add history, completion, colours and key bindings to ~/.zshrc
   ansible.builtin.blockinfile:
     path: "{{ ansible_facts['env']['HOME'] }}/.zshrc"
     create: true
@@ -41,4 +41,41 @@
       bindkey '^[[H' beginning-of-line
       bindkey '^[[F' end-of-line
       bindkey '^[[3~' delete-char
-      autoload -Uz compinit && compinit
+      setopt autocd interactivecomments nonomatch numericglobsort
+      # Completion, styled like Kali's: an arrow-key menu, case-insensitive
+      # matching, grouped and described, coloured like ls.
+      autoload -Uz compinit && compinit -d ~/.cache/zcompdump
+      zstyle ':completion:*:*:*:*:*' menu select
+      zstyle ':completion:*' auto-description 'specify: %d'
+      zstyle ':completion:*' completer _expand _complete
+      zstyle ':completion:*' format 'Completing %d'
+      zstyle ':completion:*' group-name ''
+      zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+      zstyle ':completion:*' rehash true
+      zstyle ':completion:*' verbose true
+      # LS_COLORS, for ls and list-colors (Kali's own .zshrc sets it there).
+      eval "$(dircolors -b)"
+      zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+      alias grep='grep --color=auto'
+      alias diff='diff --color=auto'
+      alias ip='ip --color=auto'
+
+# Kali's .zshrc sources both plugins; Ubuntu's zsh doesn't. They go at the end
+# of the file when it is first written, after compinit and the key bindings
+# they wrap.
+- name: Enable zsh syntax highlighting and autosuggestions
+  ansible.builtin.blockinfile:
+    path: "{{ ansible_facts['env']['HOME'] }}/.zshrc"
+    create: true
+    mode: "0644"
+    marker: "# {mark} ANSIBLE MANAGED BLOCK - zsh plugins"
+    append_newline: true
+    prepend_newline: true
+    block: |
+      if [ -f /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]; then
+          . /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+          ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=244'
+      fi
+      if [ -f /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]; then
+          . /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+      fi

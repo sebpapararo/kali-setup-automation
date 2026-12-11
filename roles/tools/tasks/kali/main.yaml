@@ -6,6 +6,11 @@
   ansible.builtin.import_tasks: shared/apt.yaml
   tags: apt
 
+- name: Allow Wireshark packet capture without root
+  ansible.builtin.import_tasks: shared/wireshark.yaml
+  tags: wireshark
+  when: "'vr' in selected_profiles"
+
 - name: Install Rust toolchain
   ansible.builtin.import_tasks: shared/rust.yaml
   tags: rust
@@ -49,7 +54,7 @@
   when: "'web' in selected_profiles"
 
 - name: Customise Ghidra
-  ansible.builtin.import_tasks: kali/ghidra.yaml
+  ansible.builtin.import_tasks: shared/ghidra.yaml
   tags: ghidra
   when: "'vr' in selected_profiles"
 

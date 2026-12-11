@@ -30,7 +30,7 @@ The platform comes from the target's facts; anything else fails before any chang
 | Platform | Desktop | Profiles | Notes |
 |----------|---------|----------|-------|
 | Kali Linux | Xfce | all | |
-| Ubuntu 26.04 | GNOME | `minimal`, `cloud`, `code-review` | Dev box, not a security workstation. zsh becomes the login shell. Kali-only packages (CyberChef, goshs, name-that-hash) and xrdp are left out; kubectl and the AWS CLI come from upstream. |
+| Ubuntu 26.04 | GNOME | `minimal`, `vr`, `cloud`, `code-review` | Dev box, not a security workstation. zsh becomes the login shell. Kali-only packages (CyberChef, name-that-hash) and xrdp are left out; goshs, kubectl, the AWS CLI, Ghidra and jadx come from upstream. |
 
 ## Profiles
 
@@ -38,10 +38,10 @@ The platform comes from the target's facts; anything else fails before any chang
 
 | Profile | Adds |
 |---------|------|
-| `minimal` | System, SSH, terminal and desktop customisation; Rust (Starship, Zellij), Go, Node.js, uv, Docker, VS Code, Obsidian, CyberChef |
+| `minimal` | System, SSH, terminal and desktop customisation; Rust (Starship, Zellij), Go, Node.js, uv, Docker, VS Code, Obsidian, goshs; on Kali, CyberChef, name-that-hash and xrdp |
 | `web` | SecLists, custom scripts, Burp Suite Pro, Chrome, Bruno, feroxbuster, nuclei, gowitness, sstimap, xsstrike, wpprobe, git-dumper, PayloadsAllTheThings, HackTricks, testssl.sh |
 | `inf` | SecLists, custom scripts, BloodHound, NetExec, bloodyAD, evil-winrm, RustHound-CE, enum4linux-ng, ligolo-ng, pspy, PrivescCheck, Sysinternals, Nessus, penelope, InternalAllTheThings, LOLBAS, GTFOBins |
-| `vr` | Ghidra (custom theme), gdb + pwndbg, lldb, pwntools, angr, checksec, jadx, pwnellij |
+| `vr` | Ghidra (custom theme), gdb + pwndbg, lldb, pwntools, angr, checksec, jadx, pwnellij, Wireshark (capture without root) |
 | `cloud` | awscli, kubectl, Trivy, dive |
 | `code-review` | Trivy, gitleaks, Trufflehog, Opengrep, bandit, tokei |
 | `full` | All of the above that the platform supports |
@@ -62,7 +62,7 @@ ansible-playbook site.yaml -t burpsuite -e profiles=web   # without -e, burpsuit
 | `system` | All system sub-tags below |
 | `ssh` | Generate an ed25519 SSH keypair and SSH config |
 | `tools` | All tool sub-tags below |
-| `terminal` | bat, fd-find, ripgrep, fzf, zsh, Fira Code and FiraCode Nerd Font, shell aliases, vim config; `qterminal` (Kali) and `shell` (Ubuntu: zsh as login shell) sub-tags |
+| `terminal` | bat, fd-find, ripgrep, fzf, zsh, Fira Code and FiraCode Nerd Font, shell aliases, vim config; `qterminal` (Kali) and `shell` (Ubuntu: zsh as login shell with Kali-style completion, colours, syntax highlighting and autosuggestions) sub-tags |
 | `desktop` | Wallpaper and taskbar launchers (`panel` on Kali; `dock` on Ubuntu, which also sets the dock icon size, takes App Center and Help off the dock and puts new desktop icons top-left) |
 
 **System sub-tags**
@@ -80,27 +80,29 @@ ansible-playbook site.yaml -t burpsuite -e profiles=web   # without -e, burpsuit
 
 **Tool sub-tags** (Profile "all" = runs for any profile, installing the selected profiles' share)
 
-| Tag | Profile | Description |
-|-----|---------|-------------|
-| `apt` | all | APT packages |
-| `bash` | all | Upstream installer scripts (pwndbg, pwnellij, Opengrep, Trufflehog) |
-| `burpsuite` | web | Latest Burp Suite Professional |
-| `chrome` | web | Google Chrome |
-| `cloud_cli` | cloud (Ubuntu only) | kubectl from pkgs.k8s.io and the AWS CLI v2 installer |
-| `custom` | web, inf | In-house scripts to `~/Documents/tools/custom/` |
-| `docker` | minimal | Docker CE with compose and buildx plugins |
-| `gem` | all | Ruby gems (evil-winrm) |
-| `ghidra` | vr | Ghidra theme and CodeBrowser config |
-| `golang` | minimal | Go |
-| `nessus` | inf | Tenable Nessus |
-| `node` | minimal | Node.js LTS via nvm |
-| `obsidian` | minimal | Obsidian with a base vault in `~/Documents/Obsidian Job Notes/` |
-| `python` | all | pip/pipx tools and uv |
-| `releases` | all | GitHub release downloads (checksec, dive, pspy, PrivescCheck, les.sh, ligolo-ng, RustScan) into `~/Documents/tools/` |
-| `repos` | all | Cheatsheet/tool/exploit repos cloned into `~/Documents/` |
-| `rust` | all | Rust toolchain, cargo-binstall, and crates via prebuilt binaries where available (Starship, Zellij, RustHound-CE) |
-| `sysinternals` | inf | Sysinternals Suite to `~/Documents/tools/Sysinternals/` |
-| `vscode` | minimal | VS Code with extensions |
+| Tag | Profile | Platform | Description |
+|-----|---------|----------|-------------|
+| `apt` | all | all | APT packages |
+| `bash` | all | all | Upstream installer scripts (pwndbg, pwnellij, Opengrep, Trufflehog; goshs on Ubuntu) |
+| `burpsuite` | web | kali | Latest Burp Suite Professional |
+| `chrome` | web | kali | Google Chrome |
+| `cloud_cli` | cloud | ubuntu | kubectl from pkgs.k8s.io and the AWS CLI v2 installer |
+| `custom` | web, inf | kali | In-house scripts to `~/Documents/tools/custom/` |
+| `docker` | minimal | all | Docker CE with compose and buildx plugins |
+| `gem` | all | kali | Ruby gems (evil-winrm) |
+| `ghidra` | vr | all | Ghidra theme and CodeBrowser config; on Ubuntu, also the latest Ghidra release under `/opt` with a desktop entry |
+| `golang` | minimal | all | Go |
+| `jadx` | vr | ubuntu | Latest jadx release under `/opt`, with `jadx` and `jadx-gui` on the PATH |
+| `nessus` | inf | kali | Tenable Nessus |
+| `node` | minimal | all | Node.js LTS via nvm |
+| `obsidian` | minimal | all | Obsidian with a base vault in `~/Documents/Obsidian Job Notes/` |
+| `python` | all | all | pip/pipx tools and uv |
+| `releases` | all | all | GitHub release downloads (checksec, dive, pspy, PrivescCheck, les.sh, ligolo-ng, RustScan) into `~/Documents/tools/` |
+| `repos` | all | all | Cheatsheet/tool/exploit repos cloned into `~/Documents/` |
+| `rust` | all | all | Rust toolchain, cargo-binstall, and crates via prebuilt binaries where available (Starship, Zellij, RustHound-CE) |
+| `sysinternals` | inf | kali | Sysinternals Suite to `~/Documents/tools/Sysinternals/` |
+| `vscode` | minimal | all | VS Code with extensions |
+| `wireshark` | vr | all | Packet capture without root: dumpcap capabilities and the `wireshark` group (applies from the next login) |
 
 ## Running Against a Remote Host
 

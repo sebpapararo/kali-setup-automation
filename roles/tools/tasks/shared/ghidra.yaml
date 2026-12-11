@@ -1,7 +1,9 @@
 ---
+# Applies the Ghidra theme and CodeBrowser config to the Ghidra installed at
+# tools_ghidra_install_dir (Kali's package, or ubuntu/ghidra_install.yaml).
 - name: Check whether Ghidra is installed
   ansible.builtin.stat:
-    path: /usr/share/ghidra/Ghidra/application.properties
+    path: "{{ tools_ghidra_install_dir }}/Ghidra/application.properties"
   register: tools_ghidra_appprops_stat
 
 - name: Customise Ghidra
@@ -9,7 +11,7 @@
   block:
     - name: Read Ghidra application properties
       ansible.builtin.slurp:
-        src: /usr/share/ghidra/Ghidra/application.properties
+        src: "{{ tools_ghidra_install_dir }}/Ghidra/application.properties"
       register: tools_ghidra_appprops
 
     - name: Determine Ghidra version and release name
