@@ -62,8 +62,8 @@ ansible-playbook site.yaml -t burpsuite -e profiles=web   # without -e, burpsuit
 | `system` | All system sub-tags below |
 | `ssh` | Generate an ed25519 SSH keypair and SSH config |
 | `tools` | All tool sub-tags below |
-| `terminal` | bat, fd-find, ripgrep, fzf, zsh, FiraCode Nerd Font, shell aliases, vim config; `qterminal` (Kali) and `shell` (Ubuntu: zsh as login shell) sub-tags |
-| `desktop` | Wallpaper and taskbar launchers (`panel` on Kali, `dock` on Ubuntu) |
+| `terminal` | bat, fd-find, ripgrep, fzf, zsh, Fira Code and FiraCode Nerd Font, shell aliases, vim config; `qterminal` (Kali) and `shell` (Ubuntu: zsh as login shell) sub-tags |
+| `desktop` | Wallpaper and taskbar launchers (`panel` on Kali; `dock` on Ubuntu, which also sets the dock icon size, takes App Center and Help off the dock and puts new desktop icons top-left) |
 
 **System sub-tags**
 

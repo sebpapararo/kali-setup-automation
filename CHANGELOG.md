@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Ubuntu 26.04 Desktop (GNOME) support as a dev box, with the `minimal`, `cloud` and `code-review` profiles. The platform is detected from the target's facts (`target_platform`); unsupported distros or versions, and profiles a platform doesn't support, fail before any changes are made. `full` now means every profile the platform supports
-- Ubuntu-specific tasks under `tasks/ubuntu/`: GDM autologin, GNOME idle/sleep/lock and keyboard layout (`gnome` tag), wallpaper and dock favourites reconciled like the XFCE panel (`dock` tag), zsh as the login shell with basic history and completion, and a `~/.zprofile` that sources `~/.profile` so `~/.local/bin` is on PATH (`shell` tag), and kubectl (pkgs.k8s.io) plus AWS CLI v2 for the `cloud` profile
+- Ubuntu-specific tasks under `tasks/ubuntu/`: GDM autologin, GNOME idle/sleep/lock and keyboard layout (`gnome` tag), wallpaper and dock favourites reconciled like the XFCE panel, a smaller dock (20px icons) without App Center and Help, and new desktop icons placed from the top-left corner (`dock` tag), zsh as the login shell with basic history and completion, and a `~/.zprofile` that sources `~/.profile` so `~/.local/bin` is on PATH (`shell` tag), and kubectl (pkgs.k8s.io) plus AWS CLI v2 for the `cloud` profile
 - Platforms table in the README, and Platform column for the system tags
 
 ### Changed
@@ -23,7 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `shared_folder` only runs on VMware guests
 - `.zshrc` blocks create the file if it is missing
 - The inventory uses `/usr/bin/python3` as the interpreter, which exists on both platforms
-- `zsh` and `vim` are installed explicitly, and on Ubuntu `dconf-cli` and `python3-psutil` (for the `dconf` module)
+- `zsh`, `vim` and `fonts-firacode` (the "Fira Code" family the Zellij config and Ghidra theme use, missing on Ubuntu) are installed explicitly, and on Ubuntu `dconf-cli` and `python3-psutil` (for the `dconf` module)
 
 ## [2.0.0] - 10-12-2026
 
