@@ -71,7 +71,7 @@ ansible-playbook site.yaml -t burpsuite -e profiles=web   # without -e, burpsuit
 |-----|----------|-------------|
 | `autologin` | all | Autologin for the current user (LightDM on Kali, GDM on Ubuntu) |
 | `cleanup` | all | Remove unused home directories (Music, Pictures, etc.) |
-| `git` | all | Global Git defaults |
+| `git` | all | Install Git and set global Git defaults |
 | `gnome` | ubuntu | Disable idle blanking, sleep and screen lock; set the keyboard layout |
 | `regional` | all | Locale, keyboard, timezone |
 | `shared_folder` | all | VMware shared folders via `/etc/fstab` (VMware guests only) |

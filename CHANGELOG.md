@@ -31,6 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `display_skipped_hosts = False` in `ansible.cfg`, so a run doesn't list every other platform's tasks as skipped
 - The nvm installer always adds its loader to `~/.zshrc`, rather than to the rc file of whichever shell ran the playbook
 - `shared_folder` only runs on VMware guests
+- The `git` and `repos` tags install git first, which Ubuntu Desktop lacks
 - `.zshrc` blocks create the file if it is missing
 - The inventory uses `/usr/bin/python3` as the interpreter, which exists on both platforms
 - `zsh`, `vim`, `zsh-syntax-highlighting`, `zsh-autosuggestions` and `fonts-firacode` (the "Fira Code" family the Zellij config and Ghidra theme use, missing on Ubuntu) are installed explicitly, and on Ubuntu `dconf-cli` and `python3-psutil` (for the `dconf` module)

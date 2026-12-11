@@ -1,4 +1,12 @@
 ---
+# Kali ships git; Ubuntu Desktop doesn't. Installed here so `-t git` works on
+# its own.
+- name: Install Git
+  become: true
+  ansible.builtin.package:
+    name: git
+    state: present
+
 - name: Configure Git defaults
   block:
     - name: Set default branch to main
