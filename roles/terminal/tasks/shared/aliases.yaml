@@ -9,8 +9,10 @@
     append_newline: true
     prepend_newline: true
     block: |
+      alias ll='ls -l'
       alias lla='ls -la'
       alias llh='ls -lh'
+      alias llah='ls -lah'
       alias nmap='sudo nmap'
       alias cat='batcat'
       alias catp='batcat --style plain'
