@@ -32,7 +32,7 @@ ansible-lint
 Each role follows the same shape:
 
 - `roles/<role>/tasks/main.yaml` is a dispatcher: it `import_tasks`-includes one sub-task file per logical chunk, and each import is tagged. For example, `roles/tools/tasks/main.yaml` imports `apt.yaml`, `rust.yaml`, `python.yaml`, … each with its own tag (`apt`, `rust`, `python`, …). This is what lets `-t rust,python` work without running the rest of the role.
-- `roles/<role>/files/` holds static assets copied to the target (configs, scripts, the bundled Obsidian vault, etc.). `roles/<role>/templates/` holds Jinja-rendered files (e.g. `binaryninja.desktop`).
+- `roles/<role>/files/` holds static assets copied to the target (configs, scripts, the bundled Obsidian vault, etc.). `roles/<role>/templates/` would hold Jinja-rendered files (no role currently has any).
 - `roles/<role>/defaults/main.yaml` holds the *what*: package lists, the repo clone list, the taskbar launcher list, regional settings. Task files hold the *how*. When adding a tool to an existing list, edit `defaults/`, not the task. Values only knowable at runtime (a latest release tag, a panel's current plugin IDs) are still computed inline with `set_fact` in the task file that uses them. There are no `vars/` directories.
 
 Conventions to preserve when editing:
@@ -45,9 +45,17 @@ Conventions to preserve when editing:
 - **Upstream installer scripts**: don't hand-roll the download → run → delete sequence. `roles/tools/tasks/_install_script.yaml` implements it (including the stat guard and cleanup); include it and pass a `tools_install_script` dict — see the schema comment at the top of that file. Tools with no surrounding logic go in the `tools_install_scripts` list in `roles/tools/defaults/main.yaml`; ones that need neighbouring tasks pass the dict via `vars:` on the include (`rust.yaml`, `python.yaml`, `node.yaml`).
 - **`.zshrc` edits** use `blockinfile` with a unique `marker` per block (`# {mark} ANSIBLE MANAGED BLOCK - <name>`) so each managed block can be updated/removed independently.
 
+## Install profiles
+
+Profiles (`minimal`, `web`, `inf`, `vr`, `cloud`, `code-review`, plus `full` = all) control *what* gets installed; tags control *which parts* run. `profiles` defaults to `[minimal]` in `inventory/group_vars/all.yaml`, along with `profiles_available`. Callers pass `-e profiles=web,inf`. A `tags: always` pre_task in `site.yaml` validates the input and sets `selected_profiles`: always `minimal` plus whatever was requested, or every profile for `full`. Everything downstream reads `selected_profiles`, never `profiles`.
+
+- **Lists**: in `defaults/`, each install list is a `<name>_by_profile` dict keyed by profile. The plain `<name>` variable below it merges the selected profiles' entries, so task files consume `tools_apt_packages` etc. unchanged. When adding a tool, put it under the right profile key, or under several keys to share it between profiles; the merge ends in `| unique`, so it is installed once. `desktop_taskbar_launchers_all` is the exception: a flat list with a `profiles:` list on each entry, because panel order matters and the profiles interleave. An entry is kept when any of its profiles is selected. Each launcher also has a fixed panel plugin `id` (≥ 1000, unique) so reruns reuse it; the desktop role reconciles the panel by ID/type/items, never by position.
+- **Whole task files** that belong to one profile get `when: "'<profile>' in selected_profiles"` (or, for several, `when: "['cloud', 'code-review'] | intersect(selected_profiles) | length > 0"`) on their `import_tasks` in the role's `main.yaml`, next to `tags:`. Files that serve several profiles run unconditionally and gate their single-profile tasks or blocks the same way (see `releases.yaml`, the Trivy/Bruno repos in `apt.yaml`; the Trivy repo is the multi-profile example).
+- Adding a profile means adding it to `profiles_available` and to the README "Profiles" table.
+
 ## Tags
 
-Tags are the primary UX. The top-level role tag (`system`, `tools`, …) runs the whole role; each imported sub-task file adds a finer-grained tag. When adding a new sub-task file, add it to the role's `main.yaml` with both `import_tasks:` and `tags:` so it's reachable individually. The README "Available Tags" table should be kept in sync.
+Tags are the primary UX. The top-level role tag (`system`, `tools`, …) runs the whole role; each imported sub-task file adds a finer-grained tag. When adding a new sub-task file, add it to the role's `main.yaml` with both `import_tasks:` and `tags:` so it's reachable individually. The README "Available Tags" table, including its Profile column, should be kept in sync.
 
 ## Linting
 

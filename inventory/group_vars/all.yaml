@@ -1,0 +1,15 @@
+---
+# Install profiles. minimal is always installed; each extra profile adds its
+# tools on top, and full selects every profile. Override per run with
+# `-e profiles=web,inf`, or per host by setting profiles in hosts.yaml.
+profiles:
+  - minimal
+
+# Every profile a *_by_profile list in a role's defaults may use as a key.
+profiles_available:
+  - minimal
+  - web
+  - inf
+  - vr
+  - cloud
+  - code-review

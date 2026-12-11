@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.0.0] - 10-12-2026
+
+### Added
+
+- Install profiles (`minimal`, `web`, `inf`, `vr`, `cloud`, `code-review`, `full`), chosen with `-e profiles=web,inf` or per host in the inventory. Tool lists in `defaults/` are grouped by profile, and profile-specific task files are skipped unless their profile is selected
+- Profile column in the README tool tag table
+
+### Changed
+
+- **Breaking:** a bare `ansible-playbook site.yaml` now installs only the `minimal` profile. Use `-e profiles=full` to get the old install-everything behaviour
+- The desktop role now reconciles the XFCE panel instead of editing it by position, so reruns with any mix of profiles converge. Default items are removed by ID, type and items; launchers have fixed plugin IDs (`id` in `desktop_taskbar_launchers_all`) and follow list order, after the menu and Firefox launcher. Leftover launchers from earlier runs are removed
+
+- Crates are installed with `cargo-binstall` (installed right after rustup), which downloads prebuilt binaries where a crate publishes them and only compiles as a fallback (`rusthound-ce` has none). Crates already installed by an earlier `cargo install` are left alone
+
+- Works on a Kali install without the tool collections (Xfce only): pip, pipx and the Python headers are installed before the Python tools, the Ruby headers before the gems, and `build-essential` and `nmap` are in `minimal` and `wireshark` in `vr`
+- Taskbar launchers are only pinned when their app's desktop file exists, so skipped apps and `-t desktop` before the tools no longer fail; a pinned launcher whose app is gone is removed
+
+### Removed
+
+- Binary Ninja (the `binaryninja` tag, its task file, desktop entry template and logo). Existing installs are left in place
+
 ## [1.16.0] - 11-11-2026
 
 ### Added

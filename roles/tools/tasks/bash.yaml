@@ -7,6 +7,7 @@
     label: "{{ tools_install_script.name }}"
 
 - name: Copy the gdbinit file
+  when: "'vr' in selected_profiles"
   ansible.builtin.copy:
     src: gdbinit
     dest: "{{ ansible_facts['env']['HOME'] }}/.gdbinit"
